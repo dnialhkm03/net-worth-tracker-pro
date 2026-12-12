@@ -1,0 +1,25 @@
+{
+  "name": "Net Worth Tracker Pro",
+  "short_name": "NW Pro",
+  "description": "Personal net worth, portfolio holdings, realized P/L, and distribution router.",
+  "start_url": "/net-worth-tracker-pro/index.html",
+  "scope": "/net-worth-tracker-pro/",
+  "display": "standalone",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
