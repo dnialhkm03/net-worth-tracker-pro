@@ -1222,43 +1222,96 @@
             </div>
             <input type="hidden" id="holdingsModalMonth">
             <input type="hidden" id="holdingsModalAccId">
+            <input type="hidden" id="holdingsModalMode" value="holdings">
 
-            <div class="hidden md:grid grid-cols-12 gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 pb-2 border-b border-slate-800">
-                <div class="col-span-2">Asset / Ticker</div>
-                <div class="col-span-2 text-right">Quantity</div>
-                <div class="col-span-1">Unit</div>
-                <div class="col-span-2 text-right">Unit Price</div>
-                <div class="col-span-2 text-right">Avg Cost (Opt)</div>
-                <div class="col-span-2 text-right">Realized P/L (Div/Sale)</div>
-                <div class="col-span-1 text-right">Del</div>
+            <!-- Per-Account Tracking Mode Toggle -->
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 bg-slate-950/90 border border-slate-800 rounded-xl p-1.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 w-full">
+                    <button type="button" id="modeBtnHoldings" onclick="switchHoldingsModalMode('holdings')" class="px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow">
+                        <i data-lucide="list" class="w-3.5 h-3.5"></i> Detailed Holdings (Tickers / Units)
+                    </button>
+                    <button type="button" id="modeBtnAllocation" onclick="switchHoldingsModalMode('allocation')" class="px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800">
+                        <i data-lucide="pie-chart" class="w-3.5 h-3.5"></i> Asset Allocation (%)
+                    </button>
+                </div>
             </div>
 
-            <div id="holdingsModalRows" class="space-y-2.5 overflow-y-auto pr-1 py-3 flex-1"></div>
+            <!-- Panel: Detailed Holdings -->
+            <div id="holdingsModePanel" class="flex flex-col flex-1 min-h-0">
+                <div class="hidden md:grid grid-cols-12 gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 pb-2 border-b border-slate-800">
+                    <div class="col-span-2">Asset / Ticker</div>
+                    <div class="col-span-2 text-right">Quantity</div>
+                    <div class="col-span-1">Unit</div>
+                    <div class="col-span-2 text-right">Unit Price</div>
+                    <div class="col-span-2 text-right">Avg Cost (Opt)</div>
+                    <div class="col-span-2 text-right">Realized P/L (Div/Sale)</div>
+                    <div class="col-span-1 text-right">Del</div>
+                </div>
 
-            <div class="pt-3 border-t border-slate-800 flex flex-wrap justify-between items-center gap-4">
-                <button onclick="addHoldingModalRow()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-indigo-300 text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
-                    <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Holding Row
-                </button>
-                <div class="flex flex-wrap gap-6 text-right">
-                    <div>
-                        <span class="text-xs text-slate-400 block">Realized P/L Total</span>
-                        <span class="text-sm font-bold text-emerald-400" id="holdingsModalRealizedDisplay">0.00</span>
+                <div id="holdingsModalRows" class="space-y-2.5 overflow-y-auto pr-1 py-3 flex-1"></div>
+
+                <div class="pt-3 border-t border-slate-800 flex flex-wrap justify-between items-center gap-4">
+                    <button type="button" onclick="addHoldingModalRow()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-indigo-300 text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Holding Row
+                    </button>
+                    <div class="flex flex-wrap gap-6 text-right">
+                        <div>
+                            <span class="text-xs text-slate-400 block">Realized P/L Total</span>
+                            <span class="text-sm font-bold text-emerald-400" id="holdingsModalRealizedDisplay">0.00</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-400 block">Calculated Holdings Total</span>
+                            <span class="text-lg font-extrabold text-white" id="holdingsModalTotalDisplay">0.00</span>
+                        </div>
                     </div>
-                    <div>
-                        <span class="text-xs text-slate-400 block">Calculated Holdings Total</span>
-                        <span class="text-lg font-extrabold text-white" id="holdingsModalTotalDisplay">0.00</span>
+                </div>
+            </div>
+
+            <!-- Panel: Asset Allocation (%) -->
+            <div id="allocationModePanel" class="hidden flex-col flex-1 min-h-0">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3 px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800 text-xs">
+                    <span class="text-slate-400">Managed fund / robo-advisor split derived from this account&rsquo;s monthly balance:</span>
+                    <span class="font-bold text-white" id="allocationModalBalanceDisplay">0.00</span>
+                </div>
+
+                <div class="hidden md:grid grid-cols-12 gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 px-3 pb-2 border-b border-slate-800">
+                    <div class="col-span-3">Slice Name / Label</div>
+                    <div class="col-span-1 text-right">Weight %</div>
+                    <div class="col-span-2">Asset Class</div>
+                    <div class="col-span-2">Sector</div>
+                    <div class="col-span-1">Region</div>
+                    <div class="col-span-2 text-right">Derived Value</div>
+                    <div class="col-span-1 text-right">Del</div>
+                </div>
+
+                <div id="allocationModalRows" class="space-y-2.5 overflow-y-auto pr-1 py-3 flex-1"></div>
+
+                <div class="pt-3 border-t border-slate-800 flex flex-wrap justify-between items-center gap-4">
+                    <button type="button" onclick="addAllocationModalRow()" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 text-xs font-semibold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5">
+                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Allocation Slice
+                    </button>
+                    <div class="text-right">
+                        <span class="text-sm font-extrabold text-emerald-400" id="allocationModalTotalDisplay">Total Allocation: 0.00%</span>
+                        <span class="text-[11px] font-semibold block mt-0.5 text-amber-400" id="allocationModalWarningDisplay">100.00% remaining</span>
                     </div>
                 </div>
             </div>
 
             <div class="flex flex-wrap justify-end gap-3 pt-4 mt-4 border-t border-slate-800">
-                <button onclick="closeModal('holdingsModal')" class="px-4 py-2 text-sm font-semibold text-slate-400 hover:text-white">Cancel</button>
-                <button onclick="saveHoldingsFromModal(false)" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
-                    Save Holdings Only
-                </button>
-                <button onclick="saveHoldingsFromModal(true)" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-5 py-2 rounded-lg transition">
-                    Save &amp; Sync Account Balance
-                </button>
+                <button type="button" onclick="closeModal('holdingsModal')" class="px-4 py-2 text-sm font-semibold text-slate-400 hover:text-white">Cancel</button>
+                <div id="holdingsSaveButtons" class="flex flex-wrap gap-3">
+                    <button type="button" onclick="saveHoldingsFromModal(false)" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-sm font-semibold px-4 py-2 rounded-lg transition">
+                        Save Holdings Only
+                    </button>
+                    <button type="button" onclick="saveHoldingsFromModal(true)" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-5 py-2 rounded-lg transition">
+                        Save &amp; Sync Account Balance
+                    </button>
+                </div>
+                <div id="allocationSaveButtons" class="hidden">
+                    <button type="button" onclick="saveAllocationFromModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold px-5 py-2 rounded-lg transition">
+                        Save Allocation
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1734,7 +1787,7 @@
                             targetSavingsRate: Number(parsed.settings && parsed.settings.targetSavingsRate) || 0,
                             profileName: (parsed.settings && parsed.settings.profileName) || ''
                         },
-                        accounts: parsed.accounts || [],
+                        accounts: (parsed.accounts || []).map(acc => normalizeAccountTrackingFields(acc)),
                         records: parsed.records || {},
                         goal: parsed.goal || { name: '', target: 0 },
                         goals: Array.isArray(parsed.goals) ? parsed.goals : [],
@@ -1780,7 +1833,7 @@
                     profileName: incomingSettings.profileName || ''
                 },
                 accounts: (parsed.accounts || []).map(acc => ({
-                    ...acc,
+                    ...normalizeAccountTrackingFields(acc),
                     currency: acc.currency || mainCurrency,
                     goalId: acc.goalId || 'main'
                 })),
@@ -2895,8 +2948,55 @@
 
                 const prevRec = prevMonth && appData.records[prevMonth] ? appData.records[prevMonth][acc.id] : null;
                 const holdings = Array.isArray(rec.holdings) ? rec.holdings : [];
+                const accMode = getAccountTrackingMode(acc);
+                const allocSlices = getAccountAllocations(acc);
 
-                if (holdings.length > 0) {
+                if (accMode === 'allocation' && allocSlices.length > 0) {
+                    let allocPctSum = 0;
+                    allocSlices.forEach(s => {
+                        const pct = Number(s.weight) || 0;
+                        if (pct <= 0) return;
+                        allocPctSum += pct;
+                        const sValMain = valMain * (pct / 100);
+                        const aClass = (s.assetClass || '').trim() || 'Unassigned';
+                        const aRegion = (s.region || '').trim() || 'Unassigned';
+                        const aSector = (s.sector || '').trim() || 'Unassigned';
+
+                        classMap[aClass] = (classMap[aClass] || 0) + sValMain;
+                        regionMap[aRegion] = (regionMap[aRegion] || 0) + sValMain;
+                        sectorMap[aSector] = (sectorMap[aSector] || 0) + sValMain;
+
+                        if (sValMain > 0) {
+                            compositions.push({
+                                name: s.name || 'Unnamed Slice',
+                                sub: `${acc.name} • ${pct.toFixed(1)}%`,
+                                valMain: sValMain,
+                                momDeltaMain: null,
+                                momPct: null,
+                                plMain: null,
+                                retPct: null
+                            });
+                        }
+                    });
+
+                    const unallocPct = 100 - allocPctSum;
+                    if (unallocPct > 0.01 && valMain > 0) {
+                        const unallocMain = valMain * (unallocPct / 100);
+                        classMap['Unassigned'] = (classMap['Unassigned'] || 0) + unallocMain;
+                        regionMap['Unassigned'] = (regionMap['Unassigned'] || 0) + unallocMain;
+                        sectorMap['Unassigned'] = (sectorMap['Unassigned'] || 0) + unallocMain;
+                        compositions.push({
+                            name: `${acc.name} (Unallocated)`,
+                            sub: `${unallocPct.toFixed(1)}% remainder`,
+                            valMain: unallocMain,
+                            momDeltaMain: null,
+                            momPct: null,
+                            plMain: null,
+                            retPct: null
+                        });
+                    }
+                    // Intentionally skip adding Allocation % slices to Top Gainers / Top Losers (movers)
+                } else if (holdings.length > 0) {
                     let holdingsSumNative = 0;
                     const prevHoldings = prevRec && Array.isArray(prevRec.holdings) ? prevRec.holdings : [];
 
@@ -3215,8 +3315,283 @@
             updatePortfolioTables();
         }
 
+        const ALLOC_CLASS_OPTS = ['', 'Equity', 'ETF', 'Bond', 'Crypto', 'Commodity', 'REIT', 'Cash', 'Other'];
+        const ALLOC_SECTOR_OPTS = ['', 'Broad Market', 'Technology', 'Financials', 'Healthcare', 'Consumer', 'Energy', 'Industrials', 'Real Estate', 'N/A'];
+        const ALLOC_REGION_OPTS = ['', 'US', 'Malaysia', 'Global', 'Europe', 'Japan', 'Asia-Pacific', 'Emerging Markets', 'Other'];
+
+        function getAccountTrackingMode(acc) {
+            return acc && acc.trackingMode === 'allocation' ? 'allocation' : 'holdings';
+        }
+
+        function getAccountAllocations(acc) {
+            return acc && Array.isArray(acc.allocations) ? acc.allocations : [];
+        }
+
+        function normalizeAccountTrackingFields(acc) {
+            return {
+                ...acc,
+                trackingMode: acc && acc.trackingMode === 'allocation' ? 'allocation' : 'holdings',
+                allocations: acc && Array.isArray(acc.allocations)
+                    ? acc.allocations.map(s => ({
+                        name: (s && s.name ? String(s.name) : '').trim(),
+                        weight: Number(s && s.weight) || 0,
+                        assetClass: (s && s.assetClass ? String(s.assetClass) : '').trim(),
+                        sector: (s && s.sector ? String(s.sector) : '').trim(),
+                        region: (s && s.region ? String(s.region) : '').trim()
+                    }))
+                    : []
+            };
+        }
+
+        function getAllocationAccountBalance(month, accId) {
+            if (!month || !accId || !appData.records[month] || !appData.records[month][accId]) return 0;
+            return Number(appData.records[month][accId].balance) || 0;
+        }
+
+        function buildAllocationSubRowHTML(acc, targetMonth, bal, isExpanded) {
+            if (!isExpanded) return '';
+            const slices = getAccountAllocations(acc);
+            let totalPct = 0;
+            let rowsHTML = '';
+
+            slices.forEach(s => {
+                const pct = Number(s.weight) || 0;
+                totalPct += pct;
+                const derivedVal = bal * (pct / 100);
+                const tagsHTML = (s.assetClass || s.sector || s.region)
+                    ? `<div class="flex flex-wrap gap-1 mt-1">${s.assetClass ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/20">${escapeHtml(s.assetClass)}</span>` : ''}${s.sector && s.sector !== 'N/A' ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${escapeHtml(s.sector)}</span>` : ''}${s.region ? `<span class="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">${escapeHtml(s.region)}</span>` : ''}</div>`
+                    : '';
+                rowsHTML += `
+                    <tr class="border-b border-slate-800/60 last:border-0 text-xs">
+                        <td class="py-2 px-3">
+                            <div class="font-bold text-slate-200">${escapeHtml(s.name || 'Unnamed Slice')}</div>
+                            ${tagsHTML}
+                        </td>
+                        <td class="py-2 px-3 text-right font-mono text-emerald-300">${pct.toFixed(2)}%</td>
+                        <td class="py-2 px-3 text-right font-bold text-white">${formatMoney(derivedVal, acc.currency)}</td>
+                    </tr>
+                `;
+            });
+
+            const diffPct = 100 - totalPct;
+            let statusBadge = '';
+            let remainderRow = '';
+            if (slices.length > 0) {
+                if (Math.abs(diffPct) < 0.01) {
+                    statusBadge = `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">Total: ${totalPct.toFixed(2)}%</span>`;
+                } else if (diffPct > 0) {
+                    statusBadge = `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-400">Total: ${totalPct.toFixed(2)}% (${diffPct.toFixed(2)}% remaining)</span>`;
+                    remainderRow = `
+                        <tr class="bg-slate-900/60 text-xs">
+                            <td class="py-2 px-3 text-amber-400/90 italic">Unallocated Remainder</td>
+                            <td class="py-2 px-3 text-right font-mono text-amber-400/90">${diffPct.toFixed(2)}%</td>
+                            <td class="py-2 px-3 text-right font-semibold text-amber-400/90">${formatMoney(bal * (diffPct / 100), acc.currency)}</td>
+                        </tr>
+                    `;
+                } else {
+                    statusBadge = `<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-400">Total: ${totalPct.toFixed(2)}% (${Math.abs(diffPct).toFixed(2)}% over)</span>`;
+                }
+            }
+
+            const tableContent = slices.length > 0
+                ? `
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="text-[10px] uppercase tracking-wider text-slate-500 border-b border-slate-800">
+                                <th class="py-1.5 px-3">Slice Name / Label</th>
+                                <th class="py-1.5 px-3 text-right">Weight %</th>
+                                <th class="py-1.5 px-3 text-right">Derived Value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHTML}
+                            ${remainderRow}
+                        </tbody>
+                    </table>
+                `
+                : `<p class="text-xs text-slate-500 py-2">No allocation slices configured for ${escapeHtml(acc.name)} yet. Click <strong class="text-emerald-300">Manage Allocation</strong> to add percentage weights.</p>`;
+
+            return `
+                <tr class="bg-slate-950/80">
+                    <td colspan="8" class="px-6 py-4">
+                        <div class="bg-slate-900/90 border border-emerald-500/20 rounded-xl p-4">
+                            <div class="flex flex-wrap justify-between items-center gap-2 mb-3 pb-2 border-b border-slate-800">
+                                <div class="flex flex-wrap items-center gap-2.5">
+                                    <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-400"></i>
+                                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">${escapeHtml(acc.name)} — Asset Allocation (${targetMonth})</span>
+                                    ${statusBadge}
+                                </div>
+                                <button onclick="openHoldingsModal('${targetMonth}', '${acc.id}')" class="bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/50 text-emerald-300 text-xs font-semibold px-3 py-1 rounded-lg transition flex items-center gap-1.5">
+                                    <i data-lucide="sliders" class="w-3.5 h-3.5"></i> Manage Allocation
+                                </button>
+                            </div>
+                            ${tableContent}
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        function switchHoldingsModalMode(mode) {
+            const safeMode = mode === 'allocation' ? 'allocation' : 'holdings';
+            document.getElementById('holdingsModalMode').value = safeMode;
+
+            const hBtn = document.getElementById('modeBtnHoldings');
+            const aBtn = document.getElementById('modeBtnAllocation');
+            const hPanel = document.getElementById('holdingsModePanel');
+            const aPanel = document.getElementById('allocationModePanel');
+            const hSave = document.getElementById('holdingsSaveButtons');
+            const aSave = document.getElementById('allocationSaveButtons');
+
+            if (safeMode === 'allocation') {
+                aBtn.className = 'px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-emerald-600 text-white shadow';
+                hBtn.className = 'px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800';
+                hPanel.classList.add('hidden');
+                hPanel.classList.remove('flex');
+                aPanel.classList.remove('hidden');
+                aPanel.classList.add('flex');
+                hSave.classList.add('hidden');
+                aSave.classList.remove('hidden');
+                recalcAllocationModalTotal();
+            } else {
+                hBtn.className = 'px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-indigo-600 text-white shadow';
+                aBtn.className = 'px-3 py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800';
+                aPanel.classList.add('hidden');
+                aPanel.classList.remove('flex');
+                hPanel.classList.remove('hidden');
+                hPanel.classList.add('flex');
+                aSave.classList.add('hidden');
+                hSave.classList.remove('hidden');
+                recalcHoldingsModalTotal();
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function addAllocationModalRow(slice = {}) {
+            const rowsContainer = document.getElementById('allocationModalRows');
+            const rowDiv = document.createElement('div');
+            rowDiv.className = 'allocation-modal-row grid grid-cols-2 md:grid-cols-12 gap-2 items-center bg-slate-950 p-3 md:p-2.5 rounded-xl border border-slate-800';
+
+            const buildOpts = (opts, selected, placeholder) => opts.map(o => `<option value="${escapeHtml(o)}" ${selected === o ? 'selected' : ''}>${o ? escapeHtml(o) : placeholder}</option>`).join('');
+            const weightVal = slice.weight !== undefined && slice.weight !== '' && slice.weight !== null ? slice.weight : '';
+
+            rowDiv.innerHTML = `
+                <div class="col-span-2 md:col-span-3">
+                    <label class="md:hidden text-[10px] uppercase font-bold text-slate-500 block mb-1">Slice Name / Label</label>
+                    <input type="text" class="a-name w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white font-semibold focus:ring-1 focus:ring-emerald-500 outline-none" placeholder="e.g. US Equities, Global Stocks" value="${escapeHtml(slice.name || '')}">
+                </div>
+                <div class="col-span-1 md:col-span-1">
+                    <label class="md:hidden text-[10px] uppercase font-bold text-slate-500 block mb-1">Weight %</label>
+                    <input type="number" step="any" min="0" oninput="recalcAllocationModalTotal()" class="a-weight w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white text-right font-mono focus:ring-1 focus:ring-emerald-500 outline-none" placeholder="0.00" value="${weightVal}">
+                </div>
+                <div class="col-span-1 md:col-span-2">
+                    <label class="md:hidden text-[10px] uppercase font-bold text-slate-500 block mb-1">Asset Class</label>
+                    <select class="a-class w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:ring-1 focus:ring-emerald-500 outline-none">
+                        ${buildOpts(ALLOC_CLASS_OPTS, slice.assetClass || '', 'Select Class')}
+                    </select>
+                </div>
+                <div class="col-span-1 md:col-span-2">
+                    <label class="md:hidden text-[10px] uppercase font-bold text-slate-500 block mb-1">Sector</label>
+                    <select class="a-sector w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-slate-200 focus:ring-1 focus:ring-emerald-500 outline-none">
+                        ${buildOpts(ALLOC_SECTOR_OPTS, slice.sector || '', 'Select Sector')}
+                    </select>
+                </div>
+                <div class="col-span-1 md:col-span-1">
+                    <label class="md:hidden text-[10px] uppercase font-bold text-slate-500 block mb-1">Region</label>
+                    <select class="a-region w-full bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-1.5 text-xs text-slate-200 focus:ring-1 focus:ring-emerald-500 outline-none">
+                        ${buildOpts(ALLOC_REGION_OPTS, slice.region || '', 'Region')}
+                    </select>
+                </div>
+                <div class="col-span-1 md:col-span-2 text-right">
+                    <label class="md:hidden text-[10px] uppercase font-bold text-slate-500 block mb-1">Derived Value</label>
+                    <span class="a-derived text-xs font-mono font-bold text-emerald-300 block py-1.5">0.00</span>
+                </div>
+                <div class="col-span-1 md:col-span-1 flex justify-end">
+                    <button type="button" onclick="this.closest('.allocation-modal-row').remove(); recalcAllocationModalTotal();" class="text-slate-500 hover:text-rose-400 p-1.5 rounded hover:bg-slate-900 transition" title="Remove slice">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            `;
+            rowsContainer.appendChild(rowDiv);
+            recalcAllocationModalTotal();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function recalcAllocationModalTotal() {
+            const month = document.getElementById('holdingsModalMonth').value;
+            const accId = document.getElementById('holdingsModalAccId').value;
+            const acc = appData.accounts.find(a => a.id === accId);
+            const currency = acc ? acc.currency : appData.settings.mainCurrency;
+            const bal = getAllocationAccountBalance(month, accId);
+
+            const balEl = document.getElementById('allocationModalBalanceDisplay');
+            if (balEl) balEl.innerText = formatMoney(bal, currency);
+
+            let totalPct = 0;
+            document.querySelectorAll('#allocationModalRows .allocation-modal-row').forEach(row => {
+                const weight = parseFloat(row.querySelector('.a-weight').value) || 0;
+                totalPct += weight;
+                const derivedEl = row.querySelector('.a-derived');
+                if (derivedEl) derivedEl.innerText = formatMoney(bal * (weight / 100), currency);
+            });
+
+            const totalEl = document.getElementById('allocationModalTotalDisplay');
+            const warnEl = document.getElementById('allocationModalWarningDisplay');
+            if (!totalEl || !warnEl) return totalPct;
+
+            const diff = 100 - totalPct;
+            totalEl.innerText = `Total Allocation: ${totalPct.toFixed(2)}%`;
+
+            if (Math.abs(diff) < 0.01) {
+                totalEl.className = 'text-sm font-extrabold text-emerald-400';
+                warnEl.className = 'text-[11px] font-semibold block mt-0.5 text-emerald-400/90';
+                warnEl.innerText = 'Balanced at 100%';
+            } else if (diff > 0) {
+                totalEl.className = 'text-sm font-extrabold text-amber-400';
+                warnEl.className = 'text-[11px] font-semibold block mt-0.5 text-amber-400';
+                warnEl.innerText = `${diff.toFixed(2)}% remaining`;
+            } else {
+                totalEl.className = 'text-sm font-extrabold text-rose-400';
+                warnEl.className = 'text-[11px] font-semibold block mt-0.5 text-rose-400';
+                warnEl.innerText = `${Math.abs(diff).toFixed(2)}% over 100%`;
+            }
+            return totalPct;
+        }
+
+        function saveAllocationFromModal() {
+            const month = document.getElementById('holdingsModalMonth').value;
+            const accId = document.getElementById('holdingsModalAccId').value;
+            const acc = appData.accounts.find(a => a.id === accId);
+            if (!acc) return;
+
+            const slices = [];
+            document.querySelectorAll('#allocationModalRows .allocation-modal-row').forEach(row => {
+                const name = row.querySelector('.a-name').value.trim();
+                const weightStr = row.querySelector('.a-weight').value;
+                const assetClass = row.querySelector('.a-class').value;
+                const sector = row.querySelector('.a-sector').value;
+                const region = row.querySelector('.a-region').value;
+                if (name || weightStr !== '') {
+                    slices.push({
+                        name: name || 'Unnamed Slice',
+                        weight: parseFloat(weightStr) || 0,
+                        assetClass,
+                        sector,
+                        region
+                    });
+                }
+            });
+
+            acc.trackingMode = 'allocation';
+            acc.allocations = slices;
+            if (month) expandedHoldingsRows[`${month}_${accId}`] = true;
+            saveData();
+            closeModal('holdingsModal');
+        }
+
         function buildHoldingsSubRowHTML(acc, targetMonth, bal, holdings, isExpanded) {
             if (!isExpanded) return '';
+            if (getAccountTrackingMode(acc) === 'allocation') return buildAllocationSubRowHTML(acc, targetMonth, bal, isExpanded);
 
             let holdingsTotal = 0;
             let realizedTotal = 0;
@@ -3427,12 +3802,20 @@
                             : '';
 
                         const isExpanded = Boolean(expandedHoldingsRows[`${targetMonth}_${acc.id}`]);
+                        const accMode = getAccountTrackingMode(acc);
+                        const allocCount = getAccountAllocations(acc).length;
                         const holdingsBtnHTML = acc.type === 'asset'
-                            ? `<button onclick="toggleHoldingsPanel('${targetMonth}', '${acc.id}')" class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded border transition ${holdings.length > 0 ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/25' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'}">
-                                    <i data-lucide="layers" class="w-3 h-3"></i>
-                                    <span>Holdings${holdings.length > 0 ? ` (${holdings.length})` : ''}</span>
-                                    <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3 h-3"></i>
-                               </button>`
+                            ? (accMode === 'allocation'
+                                ? `<button onclick="toggleHoldingsPanel('${targetMonth}', '${acc.id}')" class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded border transition ${allocCount > 0 ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/25' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'}">
+                                        <i data-lucide="pie-chart" class="w-3 h-3"></i>
+                                        <span>Allocation${allocCount > 0 ? ` (${allocCount})` : ' %'}</span>
+                                        <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3 h-3"></i>
+                                   </button>`
+                                : `<button onclick="toggleHoldingsPanel('${targetMonth}', '${acc.id}')" class="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded border transition ${holdings.length > 0 ? 'bg-indigo-500/15 border-indigo-500/40 text-indigo-300 hover:bg-indigo-500/25' : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-slate-200'}">
+                                        <i data-lucide="layers" class="w-3 h-3"></i>
+                                        <span>Holdings${holdings.length > 0 ? ` (${holdings.length})` : ''}</span>
+                                        <i data-lucide="${isExpanded ? 'chevron-up' : 'chevron-down'}" class="w-3 h-3"></i>
+                                   </button>`)
                             : '';
 
                         const deleteBtnHTML = hasEntry
@@ -3819,7 +4202,21 @@
                 addHoldingModalRow();
             }
 
+            const allocContainer = document.getElementById('allocationModalRows');
+            if (allocContainer) {
+                allocContainer.innerHTML = '';
+                const existingSlices = getAccountAllocations(acc);
+                if (existingSlices.length > 0) {
+                    existingSlices.forEach(s => addAllocationModalRow(s));
+                } else {
+                    addAllocationModalRow();
+                }
+            }
+
+            const mode = getAccountTrackingMode(acc);
+            switchHoldingsModalMode(mode);
             recalcHoldingsModalTotal();
+            recalcAllocationModalTotal();
             openModal('holdingsModal');
         }
 
@@ -3857,7 +4254,7 @@
 
             const classOpts = ['', 'Equity', 'ETF', 'Bond', 'Crypto', 'Commodity', 'REIT', 'Cash', 'Other'];
             const sectorOpts = ['', 'Broad Market', 'Technology', 'Financials', 'Healthcare', 'Consumer', 'Energy', 'Industrials', 'Real Estate', 'N/A'];
-            const regionOpts = ['', 'US', 'Global', 'Europe', 'Japan', 'Asia-Pacific', 'Emerging Markets', 'Other'];
+            const regionOpts = ['', 'US', 'Malaysia', 'Global', 'Europe', 'Japan', 'Asia-Pacific', 'Emerging Markets', 'Other'];
 
             const buildOpts = (opts, selected, placeholder) => opts.map(o => `<option value="${escapeHtml(o)}" ${selected === o ? 'selected' : ''}>${o ? escapeHtml(o) : placeholder}</option>`).join('');
 
@@ -3994,6 +4391,8 @@
                 holdings
             };
 
+            const acc = appData.accounts.find(a => a.id === accId);
+            if (acc) acc.trackingMode = 'holdings';
             expandedHoldingsRows[`${month}_${accId}`] = true;
             saveData();
             closeModal('holdingsModal');
