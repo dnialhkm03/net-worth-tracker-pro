@@ -3316,7 +3316,7 @@
         }
 
         const ALLOC_CLASS_OPTS = ['', 'Equity', 'ETF', 'Bond', 'Crypto', 'Commodity', 'REIT', 'Fixed Income', 'Money Market Funds', 'Cash', 'Other'];
-        const ALLOC_SECTOR_OPTS = ['', 'Broad Market', 'Technology', 'Financials', 'Healthcare', 'Consumer', 'Non-Consumer', 'Energy', 'Industrials', 'Real Estate', 'N/A'];
+        const ALLOC_SECTOR_OPTS = ['', 'Broad Market', 'Technology', 'Finance', 'Healthcare', 'Communication', 'Consumer', 'Non-Consumer', 'Energy', 'Industrials', 'Real Estate', 'Utilities', 'Basic Materials', 'N/A'];
         const ALLOC_REGION_OPTS = ['', 'US', 'Malaysia', 'Global', 'Europe', 'Japan', 'Asia-Pacific', 'Emerging Markets', 'Other'];
 
         function getAccountTrackingMode(acc) {
@@ -4253,7 +4253,7 @@
             const regionVal = item.region || '';
 
             const classOpts = ['', 'Equity', 'ETF', 'Bond', 'Crypto', 'Commodity', 'REIT', 'Fixed Income', 'Money Market Funds', 'Cash', 'Other'];
-            const sectorOpts = ['', 'Broad Market', 'Technology', 'Financials', 'Healthcare', 'Consumer', 'Non-Consumer', 'Energy', 'Industrials', 'Real Estate', 'N/A'];
+            const sectorOpts = ['', 'Broad Market', 'Technology', 'Finance', 'Healthcare', 'Communication', 'Consumer', 'Non-Consumer', 'Energy', 'Industrials', 'Real Estate', 'Utilities', 'Basic Materials', 'N/A'];
             const regionOpts = ['', 'US', 'Malaysia', 'Global', 'Europe', 'Japan', 'Asia-Pacific', 'Emerging Markets', 'Other'];
 
             const buildOpts = (opts, selected, placeholder) => opts.map(o => `<option value="${escapeHtml(o)}" ${selected === o ? 'selected' : ''}>${o ? escapeHtml(o) : placeholder}</option>`).join('');
