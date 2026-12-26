@@ -1706,7 +1706,7 @@
                     },
                     [m0]: {
                         acc_checking: { addedCapital: 700, balance: 18650, description: 'Monthly savings transfer' },
-                        acc_brokerage: { addedCapital: 1500, balance: 38100, description: 'Quarterly dividend + DCA', holdings: [{ name: 'VOO', qty: 55, unit: 'shares', price: 525, avgCost: 435, realizedPL: 145, assetClass: 'ETF', sector: 'Broad Market', region: 'US' }, { name: 'QQQM', qty: 42, unit: 'shares', price: 219.64, avgCost: 183, realizedPL: 0, assetClass: 'ETF', sector: 'Technology', region: 'US' }] },
+                        acc_brokerage: { addedCapital: 1500, balance: 38100, description: 'Quarterly dividend + DCA', holdings: [{ name: 'VOO', qty: 55, unit: 'shares', price: 525, avgCost: 435, realizedPL: 145, assetClass: 'ETF', sector: '', region: 'US' }, { name: 'QQQM', qty: 42, unit: 'shares', price: 219.64, avgCost: 183, realizedPL: 0, assetClass: 'ETF', sector: 'Technology', region: 'US' }] },
                         acc_gold: { addedCapital: 0, balance: 3950, description: 'Spot price update' },
                         acc_vehicle: { addedCapital: 0, balance: 21500, description: 'Annual valuation' },
                         acc_401k: { addedCapital: 900, balance: 39450, description: 'Employer match included' },
@@ -3315,8 +3315,8 @@
             updatePortfolioTables();
         }
 
-        const ALLOC_CLASS_OPTS = ['', 'Equity', 'ETF', 'Bond', 'Crypto', 'Commodity', 'REIT', 'Fixed Income', 'Money Market Funds', 'Cash', 'Other'];
-        const ALLOC_SECTOR_OPTS = ['', 'Broad Market', 'Technology', 'Finance', 'Healthcare', 'Communication', 'Consumer', 'Non-Consumer', 'Energy', 'Industrials', 'Developer','Real Estate', 'Utilities', 'Basic Materials', 'N/A'];
+        const ALLOC_CLASS_OPTS = ['', 'Equity', 'ETF', 'Bond', 'Crypto', 'Commodity', 'REIT', 'Fixed Income', 'Money Market Funds', 'Property', 'Cash', 'Other'];
+        const ALLOC_SECTOR_OPTS = ['', 'Broad Market', 'Technology', 'Finance', 'Healthcare', 'Communication', 'Consumer', 'Non-Consumer', 'Energy', 'Industrials', 'Developer','Real Estate', 'Utilities', 'Basic Materials', 'Sukuk', 'N/A'];
         const ALLOC_REGION_OPTS = ['', 'US', 'Malaysia', 'Global', 'Europe', 'Japan', 'Asia-Pacific', 'Emerging Markets', 'Other'];
 
         function getAccountTrackingMode(acc) {
@@ -4252,8 +4252,8 @@
             const sectorVal = item.sector || '';
             const regionVal = item.region || '';
 
-            const classOpts = ['', 'Equity', 'ETF', 'Bond', 'Crypto', 'Commodity', 'REIT', 'Fixed Income', 'Money Market Funds', 'Cash', 'Other'];
-            const sectorOpts = ['', 'Broad Market', 'Technology', 'Finance', 'Healthcare', 'Communication', 'Consumer', 'Non-Consumer', 'Energy', 'Industrials', 'Developer', 'Real Estate', 'Utilities', 'Basic Materials', 'N/A'];
+            const classOpts = ['', 'Equity', 'ETF', 'Bond', 'Crypto', 'Commodity', 'REIT', 'Fixed Income', 'Money Market Funds', 'Property', 'Cash', 'Other'];
+            const sectorOpts = ['', 'Broad Market', 'Technology', 'Finance', 'Healthcare', 'Communication', 'Consumer', 'Non-Consumer', 'Energy', 'Industrials', 'Developer', 'Real Estate', 'Utilities', 'Basic Materials', 'Sukuk', 'N/A'];
             const regionOpts = ['', 'US', 'Malaysia', 'Global', 'Europe', 'Japan', 'Asia-Pacific', 'Emerging Markets', 'Other'];
 
             const buildOpts = (opts, selected, placeholder) => opts.map(o => `<option value="${escapeHtml(o)}" ${selected === o ? 'selected' : ''}>${o ? escapeHtml(o) : placeholder}</option>`).join('');
